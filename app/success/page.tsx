@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { Message } from "@/components/message";
 import { formatPrice } from "@/lib/products";
@@ -17,6 +18,7 @@ export default function SuccessPage({ searchParams }: PageProps<"/success">) {
 
 async function OrderStatus({ searchParams }: Pick<PageProps<"/success">, "searchParams">) {
   const { session_id: id } = await searchParams;
+  await io(); // Stripe reads the clock, which Next.js does not allow while prerendering.
   const session =
     typeof id === "string"
       ? await getStripe()?.checkout.sessions.retrieve(id).catch((error) => {
